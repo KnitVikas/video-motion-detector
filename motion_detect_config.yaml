@@ -1,0 +1,174 @@
+# Frame Differencing Motion Detection Configuration
+# Complete parameter configuration for frame_differencing.py
+
+# ============================================
+# Video Processing Settings
+# ============================================
+video_settings:
+  videos_dir: "videos"           # Directory containing input videos
+  output_dir: "output_detect_motion"            # Directory to save output videos
+  frame_skip: 4                   # Process every Nth frame (1 = all frames, 2 = every 2nd, etc.)
+                                   # Lower = more accurate but slower
+                                   # Higher = faster but may miss brief motions
+  
+  resize_width: 1080              # Resize frames to this width for processing
+                                   # None/0 = no resize (full resolution)
+                                   # 640 = ~4x faster, good accuracy
+                                   # 320 = ~16x faster, lower accuracy
+                                   # Recommended: 640 for speed, None for accuracy
+
+# ============================================
+# Motion Detection Parameters
+# ============================================
+motion_detection:
+  threshold: 15          #25       # Frame difference threshold (0-255)
+                                   # Lower (5-15) = more sensitive, detects small motions, more false positives
+                                   # Medium (20-40) = balanced
+                                   # Higher (50-100) = less sensitive, only significant motion, fewer false positives
+                                   # Recommended: 25-30 for most videos
+  
+  min_area: 100   #200             # Minimum area of motion region to draw bounding box (pixels)
+                                   # Lower (50-100) = detects smaller objects, more noise
+                                   # Medium (200-300) = balanced
+                                   # Higher (500-1000) = only large objects, cleaner output
+                                   # Scale with resolution: 720p=200-300, 1080p=400-600
+  
+  min_frames: 3 #4                 # Minimum consecutive frames motion must be detected in
+                                   # Lower (1-2) = shows motion immediately, more false positives
+                                   # Medium (3-5) = balanced
+                                   # Higher (6-10) = more stable, requires longer detection, may miss brief motion
+                                   # Recommended: 4-5 for most cases
+
+# ============================================
+# Advanced Detection Settings
+# ============================================
+advanced:
+  use_adaptive_threshold: true     # Use adaptive thresholding based on frame statistics
+                                   # true = adapts to lighting changes, fewer false positives
+                                   # false = fixed threshold, faster, more sensitive to lighting
+  
+  adaptive_factor: 1.3 #1.5            # Factor for adaptive threshold calculation
+                                   # Formula: adaptive_threshold = max(threshold, mean + factor * std)
+                                   # Lower (1.0) = more sensitive to small motions
+                                   # Medium (1.5) = balanced
+                                   # Higher (2.0-2.5) = less sensitive, stricter threshold
+                                   # Recommended: 1.5
+  
+  use_convex_hull: true            # Use convex hull for tighter bounding box fitting
+                                   # true = tighter boxes, better shape fitting
+                                   # false = axis-aligned boxes, simpler
+  
+  contour_epsilon_factor: 0.02     # Contour approximation factor (0.01-0.05)
+                                   # Lower (0.01) = tighter contours, more detail, more noise
+                                   # Medium (0.02) = balanced
+                                   # Higher (0.05) = smoother contours, less detail, less noise
+                                   # Recommended: 0.02
+  
+  merge_nearby_boxes: true         # Merge nearby boxes that likely belong to same object
+                                   # true = cleaner output, fewer boxes per object
+                                   # false = shows all detected boxes separately
+  
+  merge_threshold: 40             # Maximum distance between boxes to merge (pixels)
+                                   # Lower (20-30) = more aggressive merging, may merge separate objects
+                                   # Medium (50) = balanced
+                                   # Higher (100-150) = less merging, may show multiple boxes per object
+                                   # Recommended: 50
+  
+  aspect_ratio_filter: 10         # Maximum aspect ratio to keep (filters very thin regions)
+                                   # Lower (5-8) = allows more elongated regions, may include noise
+                                   # Medium (10) = balanced
+                                   # Higher (15-20) = filters more elongated regions, may miss thin objects
+                                   # Recommended: 10
+
+# ============================================
+# Morphological Operations
+# ============================================
+morphological:
+  kernel_small: 5                  # Small kernel size for morphological operations (odd numbers)
+                                    # Used for opening operation (noise removal)
+                                    # Lower (3) = less smoothing, more detail
+                                    # Medium (5) = balanced
+                                    # Higher (7) = more smoothing, less noise
+  
+  kernel_medium: 7                 # Medium kernel size for morphological operations
+                                   # Used for first closing operation (gap filling)
+                                   # Lower (5) = less gap filling
+                                   # Medium (7) = balanced
+                                   # Higher (9) = more gap filling
+  
+  kernel_large: 9                  # Large kernel size for morphological operations
+                                   # Used for second closing operation (larger gap filling)
+                                   # Lower (7) = less gap filling
+                                   # Medium (9) = balanced
+                                   # Higher (11-15) = more gap filling, may connect separate objects
+
+# ============================================
+# Temporal Tracking Parameters
+# ============================================
+tracking:
+  iou_threshold: 0.3               # Minimum IoU to match boxes between frames (0.0-1.0)
+                                    # Lower (0.1-0.2) = more lenient matching, easier tracking
+                                    # Medium (0.3-0.4) = balanced
+                                    # Higher (0.5-0.7) = stricter matching, more accurate, may lose tracks
+                                    # Recommended: 0.3
+  
+  track_removal_frames: 2          # Remove tracks not seen in this many processed frames
+                                    # Lower (1) = removes tracks quickly, faster adaptation
+                                    # Medium (2) = balanced
+                                    # Higher (3-5) = keeps tracks longer, more stable, may keep stale tracks
+                                    # Recommended: 2
+
+# ============================================
+# Preprocessing Parameters
+# ============================================
+preprocessing:
+  blur_size_resized: 3             # Gaussian blur kernel size when frames are resized
+                                   # Lower (3) = less blur, more detail
+                                   # Higher (5) = more blur, less noise
+  
+  blur_size_full: 5                # Gaussian blur kernel size at full resolution
+                                   # Lower (3) = less blur, more detail
+                                   # Higher (5-7) = more blur, less noise
+
+# ============================================
+# Connected Components Filtering
+# ============================================
+filtering:
+  min_area_ratio: 0.5              # Ratio of min_area for connected components filtering
+                                   # Formula: keep if area > min_area * min_area_ratio
+                                   # Lower (0.3) = keeps smaller regions, more sensitive
+                                   # Medium (0.5) = balanced
+                                   # Higher (0.7) = filters more aggressively, less sensitive
+                                   # Recommended: 0.5
+
+# ============================================
+# Output Settings
+# ============================================
+output:
+  draw_boxes: true                 # Draw bounding boxes on output video
+  box_color: [0, 255, 0]           # Bounding box color (BGR format: green)
+  box_thickness: 2                 # Bounding box line thickness
+  show_label: true                 # Show "Motion" label above boxes
+  show_statistics: true             # Show frame counter and statistics overlay
+  statistics_color: [255, 255, 255] # Statistics text color (BGR format: white)
+  method_label: true                # Show "Method: Frame Differencing" label
+  method_label_color: [255, 255, 0] # Method label color (BGR format: yellow)
+
+# ============================================
+# Performance Settings
+# ============================================
+performance:
+  progress_update_interval: 30     # Print progress every N frames
+                                   # Lower = more frequent updates
+                                   # Higher = less frequent updates
+
+# ============================================
+# Video File Extensions
+# ============================================
+video_extensions:
+  - "*.mp4"
+  - "*.avi"
+  - "*.mov"
+  - "*.mkv"
+  - "*.flv"
+
